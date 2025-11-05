@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Wishlist</title>
+  <link rel="stylesheet" href="../index.css">
+  <link rel="stylesheet" href="bag.css">
+</head>
+<body>
+  <header>
+    <div class="logo_container">
+      <a href="../index.html"><img class="myntra_home" src="../images/myntra_logo.webp" alt="Myntra Home"></a>
+    </div>
+  </header>
+
+  <main>
+    <div class="bag-page">
+      <div class="bag-items-container" id="wishlist-container">
+    
+      </div>
+      <div class="bag-summary">
+        <div class="bag-details-container">
+          <div class="price-header">WISHLIST (0 Items)</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const container = document.getElementById('wishlist-container');
+      function load(){
+        try{ return JSON.parse(localStorage.getItem('myntra_wishlist')||'[]'); }catch(e){return []}
+      }
+      function render(){
+        const items = load();
+        container.innerHTML = '';
+        if (!items.length) { container.innerHTML = '<div style="padding:24px">Your wishlist is empty.</div>'; }
+        function normalizeImagePath(p){
+          if (!p) return '../images/1.jpg';
+          if (/^https?:\/\//.test(p) || p.startsWith('/') || p.startsWith('../')) return p;
+          return '../' + p.replace(/^\.\//, '');
+        }
+
+        items.forEach((item, idx)=>{
+          const div = document.createElement('div'); div.className='bag-item-container';
+          const imgSrc = normalizeImagePath(item.image||item.src||'images/1.jpg');
+          div.innerHTML = `
+            <div class="item-left-part">
+              <img class="bag-item-img" src="${imgSrc}" />
+            </div>
+            <div class="item-right-part">
+              <div class="company">${item.company_name||''}</div>
+              <div class="item-name">${item.name||''}</div>
+              <div class="price-container">
+                <span class="current-price">Rs ${item.current_price||item.current||0}</span>
+                <span class="original-price">Rs ${item.original_price||item.original||0}</span>
+                <span class="discount-percentage">(${item.discount||0}% OFF)</span>
+              </div>
+            </div>
+            <div class="remove-from-cart" data-idx="${idx}">X</div>
+          `;
+          container.appendChild(div);
+        });
+
+        container.querySelectorAll('.remove-from-cart').forEach(btn=>btn.addEventListener('click',()=>{
+          const idx = Number(btn.getAttribute('data-idx'));
+          const arr = load(); arr.splice(idx,1); localStorage.setItem('myntra_wishlist', JSON.stringify(arr)); render();
+        }));
+      }
+      render();
+    });
+  </script>
+</body>
+</html>
